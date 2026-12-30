@@ -4042,7 +4042,7 @@ class SetBonusListGenerator(DataGenerator):
                 # 'PlayerCondition': set_spell_data.id_player_condition,
                 'PlayerCondition': 0,
                 'SpellID': set_spell_data.id_spell,
-                'ItemIDs': f'{{ {", ".join(str(item_id) for item_id in items)} }}'
+                'ItemIDs': f'{{ {", ".join(str(item_id) for item_id, _ in items)} }}'
             }
 
             # TODO: how to better handle fields in one game data version but not in another?
