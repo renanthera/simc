@@ -4022,9 +4022,19 @@ class SetBonusListGenerator(DataGenerator):
             if not item_set.id:
                 continue
 
+            items = [
+                (item_id, item_set.ref(key).id_expansion)
+                for n in range(1, 17)
+                if (key := f'id_item_{n}')
+                if (item_id := getattr(item_set, key)) and item_id > 0
+            ]
+
             _new = {
                 'SetBonusName': f'"{item_set.name.replace("\"", "\\\"")}"',
                 'SetID': set_id,
+                # Pick largest expansion id seen on any linked item.
+                # This is not necessarily the best strategy, but we need a single number...
+                'ExpacID': max(expac for _, expac in items) if len(items) else 0,
                 'Bonus': set_spell_data.n_req_items,
                 'Class': set_spell_data.ref('id_spec').class_id if set_spell_data.id_spec > 0 else 0,
                 'Spec': set_spell_data.id_spec,
@@ -4032,11 +4042,7 @@ class SetBonusListGenerator(DataGenerator):
                 # 'PlayerCondition': set_spell_data.id_player_condition,
                 'PlayerCondition': 0,
                 'SpellID': set_spell_data.id_spell,
-                'ItemIDs': '{ ' + ', '.join(
-                    str(item_id)
-                    for n in range(1, 17)
-                    if (item_id := getattr(item_set, f'id_item_{n}')) and item_id > 0
-                ) + ' }'
+                'ItemIDs': f'{{ {", ".join(str(item_id) for item_id in items)} }}'
             }
 
             # TODO: how to better handle fields in one game data version but not in another?
@@ -4059,7 +4065,7 @@ class SetBonusListGenerator(DataGenerator):
         # these fields must match the fields in [dict] returned by filter or you will be sad and the column will be missing
         output_map = {
             field: len(field)
-            for field in ('SetBonusName', 'SetID', 'Bonus', 'Class', 'Spec', 'TraitSubTree', 'PlayerCondition', 'SpellID', 'ItemIDs')
+            for field in ('SetBonusName', 'SetID', 'ExpacID', 'Bonus', 'Class', 'Spec', 'TraitSubTree', 'PlayerCondition', 'SpellID', 'ItemIDs')
         }
 
         # determine padding based on maximum observed field length
