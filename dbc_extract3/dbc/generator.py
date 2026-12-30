@@ -4010,19 +4010,10 @@ class SpecializationSpellGenerator(DataGenerator):
         self.output_footer()
 
 class SetBonusListGenerator(DataGenerator):
-    set_bonus_output_fields = ('SetBonusName', 'SetID', 'Bonus', 'Class', 'Spec', 'TraitSubTree', 'PlayerCondition', 'SpellID', 'ItemIDs')
-
-    @staticmethod
-    def is_extract_set_bonus(bonus):
-        for idx in range(0, len(SetBonusListGenerator.set_bonus_map)):
-            if bonus in SetBonusListGenerator.set_bonus_map[idx]['bonuses']:
-                return True, idx
-
-        return False, -1
-
     def filter(self):
         data = []
-        for id, set_spell_data in self.db('ItemSetSpell').items():
+
+        for set_spell_data in self.db('ItemSetSpell').values():
             set_id = set_spell_data.id_parent
             if not set_spell_data.ref('id_spell').id:
                 continue
@@ -4041,11 +4032,11 @@ class SetBonusListGenerator(DataGenerator):
                 # 'PlayerCondition': set_spell_data.id_player_condition,
                 'PlayerCondition': 0,
                 'SpellID': set_spell_data.id_spell,
-                'ItemIDs': ', '.join(
+                'ItemIDs': '{ ' + ', '.join(
                     str(item_id)
                     for n in range(1, 17)
                     if (item_id := getattr(item_set, f'id_item_{n}')) and item_id > 0
-                )
+                ) + ' }'
             }
 
             # TODO: how to better handle fields in one game data version but not in another?
@@ -4065,27 +4056,22 @@ class SetBonusListGenerator(DataGenerator):
                 array = 'set_bonus',
                 length = len(data))
 
+        # these fields must match the fields in [dict] returned by filter or you will be sad and the column will be missing
         output_map = {
             field: len(field)
-            for field in self.set_bonus_output_fields
+            for field in ('SetBonusName', 'SetID', 'Bonus', 'Class', 'Spec', 'TraitSubTree', 'PlayerCondition', 'SpellID', 'ItemIDs')
         }
+
         # determine padding based on maximum observed field length
         for entry in data:
             for field, value in output_map.items():
                 output_map[field] = max(value, len(str(entry[field])))
 
-        _fields = {f: v for (f, v) in output_map.items() if f != 'ItemIDs'}
         for idx, entry in enumerate(data):
             if idx % 80 == 0:
-                self._out.write(
-                    '//{ ' +
-                    ', '.join(f'{f:<{v}}' for f, v in _fields.items()) + 
-                    f', {{ {"ItemIDs":<{output_map["ItemIDs"]}} }} }},\n')
+                self._out.write(f'//{{ {", ".join(f"{f:<{v}}" for f, v in output_map.items())} }},\n')
 
-            self._out.write(
-                    '  { ' +
-                    ', '.join(f'{entry[f]:<{v}}' for f, v in _fields.items()) +
-                    f', {{ {entry["ItemIDs"]:<{output_map["ItemIDs"]}} }} }},\n')
+            self._out.write(f'  {{ {", ".join(f"{entry[f]:<{v}}" for f, v in output_map.items())} }},\n')
 
         self._out.write('} };\n')
 
