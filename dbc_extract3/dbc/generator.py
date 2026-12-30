@@ -4010,176 +4010,7 @@ class SpecializationSpellGenerator(DataGenerator):
         self.output_footer()
 
 class SetBonusListGenerator(DataGenerator):
-    # These set bonuses map directly to set bonuses in ItemSet/ItemSetSpell
-    # (the bonuses array is the id in ItemSet, and
-    # ItemSetSpell::id_item_set).
-    #
-    # NOTE NOTE NOTE NOTE NOTE NOTE NOTE NOTE NOTE NOTE NOTE NOTE NOTE
-    # ====================================================================
-    # The ordering of this array _MUST_ match the ordering of
-    # "set_bonus_type_e" enumeration in sc_enum.hpp or very bad
-    # things will happen.
-    # ====================================================================
-    # NOTE NOTE NOTE NOTE NOTE NOTE NOTE NOTE NOTE NOTE NOTE NOTE NOTE
-    set_bonus_map = [
-        {
-            'name'   : 'shadowlands_season_3',
-            'bonuses': [ 1496, 1497, 1498, 1499, 1500, 1501, 1502, 1503, 1504, 1505, 1506, 1507],
-            'tier'   : 'SL3'
-        },
-        {
-            'name'   : 'dragonflight_season_1',
-            'bonuses': [ 1526, 1527, 1528, 1529, 1530, 1531, 1532, 1533, 1534, 1535, 1536, 1537, 1538 ],
-            'tier'   : 'DF1'
-        },
-        {
-            'name'   : 'playful_spirits_fur',
-            'bonuses': [ 1509 ],
-            'tier'   : 'DF_PSF'
-        },
-        {
-            'name'   : 'horizon_striders_garments',
-            'bonuses': [ 1510 ],
-            'tier'   : 'DF_HSG'
-        },
-        {
-            'name'   : 'azureweave_vestments',
-            'bonuses': [ 1516 ],
-            'tier'   : 'DF_AV'
-        },
-        {
-            'name'   : 'woven_chronocloth',
-            'bonuses': [ 1515 ],
-            'tier'   : 'DF_WC'
-        },
-        {
-            'name'   : 'raging_tempests',
-            'bonuses': [ 1521, 1523, 1524, 1525 ],
-            'tier'   : 'DF_RT'
-        },
-        {
-            'name'   : 'dragonflight_season_2',
-            'bonuses': [ 1540, 1541, 1542, 1543, 1544, 1545, 1546, 1547, 1548, 1549, 1550, 1551, 1552 ],
-            'tier'   : 'DF2'
-        },
-        {
-            'name'   : 'dragonflight_season_3',
-            'bonuses': [ 1557, 1558, 1559, 1560, 1561, 1562, 1563, 1564, 1565, 1566, 1567, 1568, 1569 ],
-            'tier'   : 'DF3'
-        },
-        {
-            'name'   : 'dragonflight_season_4',
-            'bonuses': [ 1594, 1595, 1596, 1597, 1598, 1599, 1600, 1601, 1602, 1603, 1604, 1605, 1606 ],
-            'tier'   : 'DF4'
-        },
-        {
-            'name'   : 'embrace_of_the_cinderbee',
-            'bonuses': [ 1611 ],
-            'tier'   : 'TWW_ECB'
-        },
-        {
-            'name'   : 'fury_of_the_storm_rook',
-            'bonuses': [ 1612 ],
-            'tier'   : 'TWW_FSR'
-        },
-        {
-            'name'   : 'kyevezzas_cruel_implements',
-            'bonuses': [ 1613 ],
-            'tier'   : 'TWW_KCI'
-        },
-        {
-            'name'   : 'thewarwithin_season_1',
-            'bonuses': [ 1684, 1685, 1686, 1687, 1688, 1689, 1690, 1691, 1692, 1693, 1694, 1695, 1696 ],
-            'tier'   : 'TWW1'
-        },
-        {
-            'name'   : 'woven_dusk',
-            'bonuses': [ 1697 ],
-            'tier'   : 'TWW_WDusk'
-        },
-        {
-            'name'   : 'woven_dawn',
-            'bonuses': [ 1683 ],
-            'tier'   : 'TWW_WDawn'
-        },
-        {
-            'name'   : 'thewarwithin_season_2',
-            'bonuses': [ 1867, 1868, 1869, 1870, 1871, 1872, 1873, 1874, 1875, 1876, 1877, 1878, 1879 ],
-            'tier'   : 'TWW2'
-        },
-        {
-            'name'   : 'thewarwithin_season_3',
-            'bonuses': [ 1919, 1920, 1921, 1922, 1923, 1924, 1925, 1926, 1927, 1928, 1929, 1930, 1931 ],
-            'tier'   : 'TWW3'
-        },
-        {
-            'name'   : 'sunfire_silk_trappings',
-            'bonuses': [ 1957 ],
-            'tier'   : 'MID_ST'
-        },
-        {
-            'name'   : 'arcanoweave_trappings',
-            'bonuses': [ 1958 ],
-            'tier'   : 'MID_AT'
-        },
-        {
-            'name'   : 'shards_of_the_void',
-            'bonuses': [ 1960 ],
-            'tier'   : 'TWW_SOTV'
-        },
-        {
-            'name'   : 'murder_row_materials',
-            'bonuses': [ 1966 ],
-            'tier'   : 'MID_MRM'
-        },
-        {
-            'name'   : 'root_wardens_regalia',
-            'bonuses': [ 1967 ],
-            'tier'   : 'MID_RWR'
-        },
-        {
-            'name'   : 'torments_duality',
-            'bonuses': [ 1970 ],
-            'tier'   : 'MID_TD'
-        },
-        {
-            'name'   : 'voidlight_bindings',
-            'bonuses': [ 1971 ],
-            'tier'   : 'MID_VB'
-        },
-        {
-            'name'   : 'umbra_weavers_portent',
-            'bonuses': [ 1332 ],
-            'tier'   : 'MID_UWP'
-        },
-        {
-            'name'   : 'midnight_season_1',
-            'bonuses': [ 1978, 1979, 1980, 1981, 1982, 1983, 1984, 1985, 1986, 1987, 1988, 1989, 1990 ],
-            'tier'   : 'MID1'
-        },
-        {
-            'name'   : 'midnight_season_2',
-            'bonuses': [ 2055, 2056, 2057, 2058, 2059, 2060, 2061, 2062, 2063, 2064, 2065, 2066, 2067 ],
-            'tier'   : 'MID2'
-        },
-        {
-            'name'   : 'bite_of_zuljan',
-            'bonuses': [ 2070 ],
-            'tier'   : 'MID_BOZ'
-        },
-        {
-            'name'   : 'midnight_season_3',
-            'bonuses': [ 2116, 2117, 2118, 2119, 2120, 2121, 2122, 2123, 2124, 2125, 2126, 2127, 2128 ],
-            'tier'   : 'MID3'
-        },
-        {
-            'name'   : 'vestiges_of_the_void',
-            'bonuses': [ 2137 ],
-            'tier'   : 'MID_VOTV'
-        },
-    ]
-
-    set_bonus_output_fields = ('SetBonusName', 'OptionName', 'Tier', 'EnumID', 'SetID', 'Bonus', 'Class', 'Spec', 'TraitSubTree', 'PlayerCond', 'SpellID', 'ItemIDs')
+    set_bonus_output_fields = ('SetBonusName', 'SetID', 'Bonus', 'Class', 'Spec', 'TraitSubTree', 'PlayerCondition', 'SpellID', 'ItemIDs')
 
     @staticmethod
     def is_extract_set_bonus(bonus):
@@ -4193,30 +4024,22 @@ class SetBonusListGenerator(DataGenerator):
         data = []
         for id, set_spell_data in self.db('ItemSetSpell').items():
             set_id = set_spell_data.id_parent
-            is_set_bonus, set_index = SetBonusListGenerator.is_extract_set_bonus(set_id)
-            if not is_set_bonus:
+            if not set_spell_data.ref('id_spell').id:
                 continue
 
             item_set = set_spell_data.parent_record()
             if not item_set.id:
                 continue
 
-            if not set_spell_data.ref('id_spell').id:
-                continue
-
-            escape = lambda s: f'"{s.replace("\"", "\\\"")}"'
             _new = {
-                'SetBonusName': escape(item_set.name),
-                'OptionName': escape(self.set_bonus_map[set_index]['name']),
-                'Tier': escape(self.set_bonus_map[set_index]['tier']),
-                'EnumID': set_index,
+                'SetBonusName': f'"{item_set.name.replace("\"", "\\\"")}"',
                 'SetID': set_id,
                 'Bonus': set_spell_data.n_req_items,
                 'Class': set_spell_data.ref('id_spec').class_id if set_spell_data.id_spec > 0 else 0,
                 'Spec': set_spell_data.id_spec,
                 'TraitSubTree': set_spell_data.id_trait_sub_tree,
-                # 'PlayerCond': set_spell_data.id_player_condition,
-                'PlayerCond': 0,
+                # 'PlayerCondition': set_spell_data.id_player_condition,
+                'PlayerCondition': 0,
                 'SpellID': set_spell_data.id_spell,
                 'ItemIDs': ', '.join(
                     str(item_id)
@@ -4227,14 +4050,14 @@ class SetBonusListGenerator(DataGenerator):
 
             # TODO: how to better handle fields in one game data version but not in another?
             if hasattr(set_spell_data, 'id_player_condition'):
-                _new['PlayerCond'] = getattr(set_spell_data, 'id_player_condition')
+                _new['PlayerCondition'] = getattr(set_spell_data, 'id_player_condition')
 
             data.append(_new)
 
         return data
 
     def generate(self, data = None):
-        data.sort(key = lambda v: (v['EnumID'], v['Class'], v['Spec'], v['TraitSubTree'], v['PlayerCond'], v['Bonus']))
+        data.sort(key = lambda v: (v['SetID'], v['Class'], v['Spec'], v['TraitSubTree'], v['PlayerCondition'], v['Bonus']))
 
         self.output_header(
                 header = 'Set bonus data',
@@ -4250,11 +4073,10 @@ class SetBonusListGenerator(DataGenerator):
         for entry in data:
             for field, value in output_map.items():
                 output_map[field] = max(value, len(str(entry[field])))
-        print(output_map)
 
         _fields = {f: v for (f, v) in output_map.items() if f != 'ItemIDs'}
         for idx, entry in enumerate(data):
-            if idx % 50 == 0:
+            if idx % 80 == 0:
                 self._out.write(
                     '//{ ' +
                     ', '.join(f'{f:<{v}}' for f, v in _fields.items()) + 
