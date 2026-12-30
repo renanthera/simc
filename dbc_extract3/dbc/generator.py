@@ -4179,6 +4179,8 @@ class SetBonusListGenerator(DataGenerator):
         },
     ]
 
+    set_bonus_output_fields = ('SetBonusName', 'OptionName', 'Tier', 'EnumID', 'SetID', 'Bonus', 'Class', 'Spec', 'TraitSubTree', 'PlayerCond', 'SpellID', 'ItemIDs')
+
     @staticmethod
     def is_extract_set_bonus(bonus):
         for idx in range(0, len(SetBonusListGenerator.set_bonus_map)):
@@ -4202,68 +4204,37 @@ class SetBonusListGenerator(DataGenerator):
             if not set_spell_data.ref('id_spell').id:
                 continue
 
-            base_entry = {
-                'index'       : set_index,
-                'set_bonus_id': id,
-                'bonus'       : set_spell_data.n_req_items
+            escape = lambda s: f'"{s.replace("\"", "\\\"")}"'
+            _new = {
+                'SetBonusName': escape(item_set.name),
+                'OptionName': escape(self.set_bonus_map[set_index]['name']),
+                'Tier': escape(self.set_bonus_map[set_index]['tier']),
+                'EnumID': set_index,
+                'SetID': set_id,
+                'Bonus': set_spell_data.n_req_items,
+                'Class': set_spell_data.ref('id_spec').class_id if set_spell_data.id_spec > 0 else 0,
+                'Spec': set_spell_data.id_spec,
+                'TraitSubTree': set_spell_data.id_trait_sub_tree,
+                # 'PlayerCond': set_spell_data.id_player_condition,
+                'PlayerCond': 0,
+                'SpellID': set_spell_data.id_spell,
+                'ItemIDs': ', '.join(
+                    str(item_id)
+                    for n in range(1, 17)
+                    if (item_id := getattr(item_set, f'id_item_{n}')) and item_id > 0
+                )
             }
 
-            class_ = set()
+            # TODO: how to better handle fields in one game data version but not in another?
+            if hasattr(set_spell_data, 'id_player_condition'):
+                _new['PlayerCond'] = getattr(set_spell_data, 'id_player_condition')
 
-            if set_spell_data.ref('id_spec').id > 0:
-                spec_ = set_spell_data.ref('id_spec').id
-                spec_data = set_spell_data.ref('id_spec')
-                class_.add(spec_data.class_id)
-            # No spec id, set spec to "-1" (all specs), and try to use set
-            # items to figure out the class (or many classes)
-            else:
-                spec_ = -1
-                # Some items are missing from ItemSparse, so use the first one that has a class mask
-                for item_idx in range(1, 18):
-                    item_data = item_set.ref('id_item_{}'.format(item_idx))
-                    if not item_data.id:
-                        continue
-
-                    for idx in range(0, len(self._class_masks)):
-                        mask = self._class_masks[idx]
-                        if mask == None:
-                            continue
-
-                        if item_data.class_mask & mask:
-                            class_.add(idx)
-
-                    if len(class_) > 0:
-                        break
-
-            tst = set_spell_data.ref('id_trait_sub_tree')
-            if tst is not None and tst.id > 0:
-                trait_sub_tree_ = tst.id
-            else:
-                trait_sub_tree_ = -1
-
-            if trait_sub_tree_ > 0:
-                ttid = tst.id_trait_tree
-                for ttl in self.db('TraitTreeLoadout').values():
-                    if ttl.id_trait_tree == ttid:
-                        class_.add(ttl.ref('id_spec').class_id)
-
-
-            if len(class_) == 0:
-                logging.warning('Could not determine class information for required item set "%s" (id=%d)',
-                    item_set.name, item_set.id)
-                continue
-
-            for cls in class_:
-                new_entry = dict(base_entry)
-                new_entry['class'] = cls
-                new_entry['spec'] = spec_
-                new_entry['trait_sub_tree'] = trait_sub_tree_
-                data.append(new_entry)
+            data.append(_new)
 
         return data
 
     def generate(self, data = None):
-        data.sort(key = lambda v: (v['index'], v['class'], v['bonus'], v['set_bonus_id'], v['trait_sub_tree']))
+        data.sort(key = lambda v: (v['EnumID'], v['Class'], v['Spec'], v['TraitSubTree'], v['PlayerCond'], v['Bonus']))
 
         self.output_header(
                 header = 'Set bonus data',
@@ -4271,53 +4242,28 @@ class SetBonusListGenerator(DataGenerator):
                 array = 'set_bonus',
                 length = len(data))
 
-        _hdr_specifiers = (
-            '{: <43}', '{: <30}', '{: <12}', '{: <6}', '{: <5}', '{: <3}', '{: <3}', '{: <4}', '{: <9}', '{: <7}', '{}'
-        )
+        output_map = {
+            field: len(field)
+            for field in self.set_bonus_output_fields
+        }
+        # determine padding based on maximum observed field length
+        for entry in data:
+            for field, value in output_map.items():
+                output_map[field] = max(value, len(str(entry[field])))
+        print(output_map)
 
-        _data_specifiers = (
-            '{: <44}', '{: <30}', '{: >12}', '{: >6}', '{: >5}', '{: >3}', '{: >3}', '{: >4}', '{: >9}', '{: >7}', '{}'
-        )
+        _fields = {f: v for (f, v) in output_map.items() if f != 'ItemIDs'}
+        for idx, entry in enumerate(data):
+            if idx % 50 == 0:
+                self._out.write(
+                    '//{ ' +
+                    ', '.join(f'{f:<{v}}' for f, v in _fields.items()) + 
+                    f', {{ {"ItemIDs":<{output_map["ItemIDs"]}} }} }},\n')
 
-        _hdr_format = ', '.join(_hdr_specifiers)
-        _hdr = _hdr_format.format('SetBonusName', 'OptName', 'Tier', 'EnumID', 'SetID', 'Bns', 'Cls', 'Spec', 'TraitTree', 'SpellID', 'ItemIDs')
-
-        _data_format = ', '.join(_data_specifiers)
-
-        for data_idx in range(0, len(data)):
-            entry = data[data_idx]
-
-            if data_idx % 25 == 0:
-                self._out.write('  // {}\n'.format(_hdr))
-
-            item_set_spell = self.db('ItemSetSpell')[entry['set_bonus_id']]
-            set_id = item_set_spell.id_parent
-            item_set = item_set_spell.parent_record()
-            map_entry = self.set_bonus_map[entry['index']]
-
-            item_set_str = ""
-            items = []
-
-            for item_n in range(1, 17):
-                item_id = getattr(item_set, 'id_item_%d' % item_n)
-                if item_id > 0:
-                    items.append('%6u' % item_id)
-
-            if len(items) < 17:
-                items.append(' 0')
-
-            self._out.write('  {{ {} }},\n'.format(_data_format.format(
-                '"%s"' % item_set.name.replace('"', '\\"'),
-                '"%s"' % map_entry['name'].replace('"', '\\"'),
-                '"%s"' % map_entry['tier'].replace('"', '\\"'),
-                entry['index'],
-                set_id,
-                entry['bonus'],
-                entry['class'],
-                entry['spec'],
-                entry['trait_sub_tree'],
-                item_set_spell.id_spell,
-                '{ %s }' % (', '.join(items)))))
+            self._out.write(
+                    '  { ' +
+                    ', '.join(f'{entry[f]:<{v}}' for f, v in _fields.items()) +
+                    f', {{ {entry["ItemIDs"]:<{output_map["ItemIDs"]}} }} }},\n')
 
         self._out.write('} };\n')
 
