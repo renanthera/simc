@@ -4012,6 +4012,7 @@ class SpecializationSpellGenerator(DataGenerator):
 class SetBonusListGenerator(DataGenerator):
     def filter(self):
         data = []
+        max_items = 0
 
         for set_spell_data in self.db('ItemSetSpell').values():
             set_id = set_spell_data.id_parent
@@ -4027,7 +4028,12 @@ class SetBonusListGenerator(DataGenerator):
                 for n in range(1, 17)
                 if (key := f'id_item_{n}')
                 if (item_id := getattr(item_set, key)) and item_id > 0
-            ]
+            ] + [(0, 0)]
+
+            max_items = max(max_items, len(items))
+            if max_items > 12:
+                logging.warning(f'Set (id={set_id}) has more than the expected maximum set items! Update constant in `item_set_bonus.hpp`.')
+                break
 
             _new = {
                 'SetBonusName': f'"{item_set.name.replace("\"", "\\\"")}"',
@@ -4036,7 +4042,6 @@ class SetBonusListGenerator(DataGenerator):
                 # This is not necessarily the best strategy, but we need a single number...
                 'ExpacID': max(expac for _, expac in items) if len(items) else 0,
                 'Bonus': set_spell_data.n_req_items,
-                'Class': set_spell_data.ref('id_spec').class_id if set_spell_data.id_spec > 0 else 0,
                 'Spec': set_spell_data.id_spec,
                 'TraitSubTree': set_spell_data.id_trait_sub_tree,
                 # 'PlayerCondition': set_spell_data.id_player_condition,
@@ -4051,10 +4056,11 @@ class SetBonusListGenerator(DataGenerator):
 
             data.append(_new)
 
+        assert(max_items <= 12)
         return data
 
     def generate(self, data = None):
-        data.sort(key = lambda v: (v['SetID'], v['Class'], v['Spec'], v['TraitSubTree'], v['PlayerCondition'], v['Bonus']))
+        data.sort(key = lambda v: (v['Spec'], v['TraitSubTree'], v['PlayerCondition'], v['SetID'], v['Bonus']))
 
         self.output_header(
                 header = 'Set bonus data',
@@ -4065,7 +4071,7 @@ class SetBonusListGenerator(DataGenerator):
         # these fields must match the fields in [dict] returned by filter or you will be sad and the column will be missing
         output_map = {
             field: len(field)
-            for field in ('SetBonusName', 'SetID', 'ExpacID', 'Bonus', 'Class', 'Spec', 'TraitSubTree', 'PlayerCondition', 'SpellID', 'ItemIDs')
+            for field in ('SetBonusName', 'SetID', 'ExpacID', 'Bonus', 'Spec', 'TraitSubTree', 'PlayerCondition', 'SpellID', 'ItemIDs')
         }
 
         # determine padding based on maximum observed field length
