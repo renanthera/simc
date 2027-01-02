@@ -831,33 +831,22 @@ enum slot_e  // these enum values match armory settings
 const unsigned N_SEASON = 5;
 const unsigned MIN_SEASON = 1;
 
-// Set bonus .. bonus. They map to a vector internally, so each enum value is just the vector
-// element index.
-enum set_bonus_e
+enum set_bonus_e : unsigned
 {
-  B_NONE = -1,
-  B1     = 0,
-  B2     = 1,
-  B3     = 2,
-  B4     = 3,
-  B5     = 4,
-  B6     = 5,
-  B7     = 6,
-  B8     = 7,
-  B_MAX  = 8
+  B_NONE = 0,
+  B1,
+  B2,
+  B3,
+  B4,
+  B5,
+  B6,
+  B7,
+  B8,
 };
 
-/**
- * @brief Type safe tier enum.
- *
- * MUST correspond to the ordering in
- * dbc_extract/dbc/generator.py SetBonusListGenerator::set_bonus_map
- */
-enum set_bonus_type_e
+enum set_bonus_type_e : unsigned
 {
-  SET_BONUS_NONE = -1,
-
-  // Actual tier support in SIMC
+  SET_BONUS_NONE = 0,
   SL3,
   DF1,
   DF_PSF,
@@ -872,13 +861,13 @@ enum set_bonus_type_e
   TWW_FSR,
   TWW_KCI,
   TWW1,
-  TWW_WDusk,
-  TWW_WDawn,
+  TWW_WDUSK,
+  TWW_WDAWN,
   TWW2,
   TWW3,
-  MID_ST,
+  MID_SST,
   MID_AT,
-  TWW_SOTV,
+  TWW_SOV,
   MID_MRM,
   MID_RWR,
   MID_TD,
@@ -888,8 +877,7 @@ enum set_bonus_type_e
   MID2,
   MID_BOZ,
   MID3,
-  MID_VOTV,
-  SET_BONUS_MAX
+  MID_VOV
 };
 
 enum stat_e

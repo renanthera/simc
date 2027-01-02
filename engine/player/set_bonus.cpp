@@ -420,11 +420,6 @@ bool set_bonus_t::has_set_bonus( hero_tree_e hero, set_bonus_type_e tier, set_bo
   return set_bonus_spec_data[ tier ][ actor->dbc->specialization_max_per_class() + hero_idx( hero ) ][ bonus ].enabled;
 }
 
-std::string set_bonus_t::to_string() const
-{
-  return fmt::format( "{}", *this );
-}
-
 void sc_format_to( const set_bonus_t& sb, fmt::format_context::iterator out )
 {
   int i = 0;
